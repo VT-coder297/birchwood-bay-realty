@@ -6,8 +6,7 @@ import { FilterBar } from "@/components/FilterBar";
 import { PropertyCard } from "@/components/PropertyCard";
 import { SectionHeading } from "@/components/SectionHeading";
 import { Reveal } from "@/components/Reveal";
-import { listings } from "@/data/listings";
-import { ListingFilters, PropertyType } from "@/types";
+import { Listing, ListingFilters, PropertyType } from "@/types";
 import { getPriceRangeById } from "@/lib/priceRanges";
 
 const PAGE_SIZE = 6;
@@ -25,7 +24,11 @@ function buildInitialFilters(searchParams: URLSearchParams): ListingFilters {
   };
 }
 
-export function ListingsContent() {
+interface ListingsContentProps {
+  listings: Listing[];
+}
+
+export function ListingsContent({ listings }: ListingsContentProps) {
   const searchParams = useSearchParams();
   const [filters, setFilters] = useState<ListingFilters>(() => buildInitialFilters(searchParams));
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);

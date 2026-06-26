@@ -8,11 +8,11 @@ import { StatsBand } from "@/components/StatsBand";
 import { AgentCard } from "@/components/AgentCard";
 import { TestimonialCard } from "@/components/TestimonialCard";
 import { LinkButton } from "@/components/Button";
-import { listings } from "@/data/listings";
-import { agents } from "@/data/agents";
-import { testimonials } from "@/data/testimonials";
+import { getListings } from "@/data/listings";
+import { getAgents } from "@/data/agents";
+import { getTestimonials } from "@/data/testimonials";
 
-const featured = listings.slice(0, 6);
+export const dynamic = "force-dynamic";
 
 // Per-card grid placement for an asymmetric, editorial-feeling layout
 // rather than a uniform 3-column grid. Tuned for a 6-column / 3-row track.
@@ -25,7 +25,14 @@ const gridSpans = [
   "sm:col-span-2",
 ];
 
-export default function Home() {
+export default async function Home() {
+  const [listings, agents, testimonials] = await Promise.all([
+    getListings(),
+    getAgents(),
+    getTestimonials(),
+  ]);
+  const featured = listings.slice(0, 6);
+
   return (
     <>
       <Hero />

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { getListingBySlug, getRelatedListings, listings } from "@/data/listings";
+import { getListingBySlug, getRelatedListings } from "@/data/listings";
 import { getAgentById } from "@/data/agents";
 import { ImageGallery } from "@/components/ImageGallery";
 import { Map } from "@/components/MapLoader";
@@ -10,17 +10,17 @@ import { PropertyCard } from "@/components/PropertyCard";
 import { SectionHeading } from "@/components/SectionHeading";
 import { formatBaths, formatFullPrice } from "@/lib/utils";
 
+// Listings live in Supabase and change independently of deploys, so this
+// (and the other data-backed pages) render per-request rather than at build time.
+export const dynamic = "force-dynamic";
+
 interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
-export function generateStaticParams() {
-  return listings.map((listing) => ({ slug: listing.slug }));
-}
-
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const listing = getListingBySlug(slug);
+  const listing = await getListingBySlug(slug);
   if (!listing) return { title: "Listing not found" };
 
   return {
@@ -31,11 +31,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function ListingDetailPage({ params }: PageProps) {
   const { slug } = await params;
-  const listing = getListingBySlug(slug);
+  const listing = await getListingBySlug(slug);
   if (!listing) notFound();
 
-  const agent = getAgentById(listing.agentId);
-  const related = getRelatedListings(listing);
+  const [agent, related] = await Promise.all([
+    getAgentById(listing.agentId),
+    getRelatedListings(listing),
+  ]);
 
   return (
     <div className="px-6 py-24">

@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { Button } from "@/components/Button";
+import { submitInquiry } from "@/data/inquiries";
 
 interface ContactFormProps {
   context?: string;
@@ -10,18 +11,30 @@ interface ContactFormProps {
 const inputClasses =
   "w-full rounded-md border border-tan bg-white px-4 py-3 text-sm text-ink placeholder:text-ink/40 focus:outline-none focus-visible:border-clay";
 
-// Submission is a client-side stub. Wire this to a route handler (e.g.
-// app/api/inquiries/route.ts) backed by email delivery or a CRM lead intake
-// endpoint once one exists.
 export function ContactForm({ context }: ContactFormProps) {
-  const [submitted, setSubmitted] = useState(false);
+  const [status, setStatus] = useState<"idle" | "submitting" | "submitted" | "error">("idle");
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setSubmitted(true);
+    setStatus("submitting");
+
+    const form = new FormData(event.currentTarget);
+    try {
+      await submitInquiry({
+        name: String(form.get("name") ?? ""),
+        email: String(form.get("email") ?? ""),
+        phone: String(form.get("phone") ?? ""),
+        inquiryType: String(form.get("inquiryType") ?? "other"),
+        message: String(form.get("message") ?? ""),
+        context,
+      });
+      setStatus("submitted");
+    } catch {
+      setStatus("error");
+    }
   }
 
-  if (submitted) {
+  if (status === "submitted") {
     return (
       <div className="rounded-md bg-navy p-6 text-cream">
         <p className="font-semibold">Message sent.</p>
@@ -34,8 +47,6 @@ export function ContactForm({ context }: ContactFormProps) {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      {context ? <input type="hidden" name="context" value={context} /> : null}
-
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="name" className="mb-1 block text-xs font-semibold uppercase tracking-wide text-navy">
@@ -77,8 +88,12 @@ export function ContactForm({ context }: ContactFormProps) {
         <textarea id="message" name="message" rows={5} required className={inputClasses} />
       </div>
 
-      <Button type="submit" className="self-start">
-        Send message
+      {status === "error" ? (
+        <p className="text-sm text-red-700">Something went wrong sending that — try again.</p>
+      ) : null}
+
+      <Button type="submit" disabled={status === "submitting"} className="self-start disabled:opacity-60">
+        {status === "submitting" ? "Sending…" : "Send message"}
       </Button>
     </form>
   );

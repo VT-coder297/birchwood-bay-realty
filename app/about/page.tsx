@@ -5,14 +5,18 @@ import { StatsBand } from "@/components/StatsBand";
 import { AgentCard } from "@/components/AgentCard";
 import { Reveal } from "@/components/Reveal";
 import { LinkButton } from "@/components/Button";
-import { agents } from "@/data/agents";
+import { getAgents } from "@/data/agents";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "About",
   description: "The story and the team behind Birchwood & Bay Realty.",
 };
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const agents = await getAgents();
+
   return (
     <div>
       <section className="relative flex min-h-[60vh] items-center overflow-hidden bg-navy">
